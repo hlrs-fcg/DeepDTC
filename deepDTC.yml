@@ -1,0 +1,13 @@
+name: deepDTC
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pytorch
+  - numpy
+  - pandas
+  - scikit-learn
+  - matplotlib
+  - tqdm
+  - vtk
+  - pip

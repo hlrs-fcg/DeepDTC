@@ -1,0 +1,29 @@
+{
+  "title": "DeepDTC: Elasticity Tensor Prediction from CT Image Volumes",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "DeepDTC is a deep-learning pipeline that predicts the orthotropic elasticity tensor components of bone volume elements directly from segmented micro-CT image volumes in VTK format, using configurable 3D convolutional neural networks and optional rotational data augmentation (the 24 proper rotations of the cube). Includes training, evaluation and PBS job scripts for GPU clusters.",
+  "creators": [
+    {
+      "name": "Pelzer, Fabian",
+      "affiliation": "High-Performance Computing Center Stuttgart (HLRS), University of Stuttgart",
+      "orcid": "0009-0008-2299-9261"
+    },
+    {
+      "name": "Gebert, Johannes",
+      "affiliation": "High-Performance Computing Center Stuttgart (HLRS), University of Stuttgart",
+      "orcid": "0000-0002-5245-2418"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "biomechanics",
+    "elasticity tensor",
+    "micro-CT",
+    "deep learning",
+    "convolutional neural network",
+    "PyTorch",
+    "HPC"
+  ]
+}

@@ -1,0 +1,82 @@
+#!/bin/bash
+#PBS -N biomech_a100_train
+#PBS -q normal
+#PBS -l select=1:node_type=a100-40gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+
+set -eo pipefail
+
+echo "===== PBS JOB INFO ====="
+echo "Job ID  : $PBS_JOBID"
+echo "Host    : $(hostname)"
+echo "Workdir : $PBS_O_WORKDIR"
+echo "Date    : $(date)"
+echo "========================"
+
+# set this to your workspace directory on the cluster
+WORKSPACE_DIR="/path/to/your/workspace"
+
+echo "Activating conda environment deepDTC..."
+# adapt to how conda is provided on your cluster (e.g. "module load ...")
+eval "$(conda shell.bash hook)"
+conda activate deepDTC
+export LD_LIBRARY_PATH="$CONDA_PREFIX/lib:$LD_LIBRARY_PATH"
+
+echo "Checking GPU..."
+nvidia-smi || true
+
+PROJECT_DIR="$WORKSPACE_DIR/DeepDTC"
+DATA_DIR="$PROJECT_DIR/data"
+
+ORIGINAL_CONFIG="$PROJECT_DIR/src/configs/withBatchNorm/ortho_cube40_CNN_baseline_aug_bn.json"
+
+LOCAL_JOB_DIR="/localscratch/$PBS_JOBID"
+LOCAL_DATA_DIR="$LOCAL_JOB_DIR/data"
+LOCAL_CONFIG="$LOCAL_JOB_DIR/ortho_cube40_CNN_baseline_aug_bn_local.json"
+
+mkdir -p "$LOCAL_DATA_DIR"
+
+echo "Copying data to local scratch..."
+cp "$DATA_DIR/vtk_data_06_segmented_25500.tar" "$LOCAL_DATA_DIR/"
+cp "$DATA_DIR/FH01-1_mu_pro_dtc_gt-255k-06.csv" "$LOCAL_DATA_DIR/"
+
+echo "Extracting VTK data on local scratch..."
+cd "$LOCAL_DATA_DIR"
+tar -xf vtk_data_06_segmented_25500.tar
+
+LOCAL_VTK_PATH="$LOCAL_DATA_DIR/vtk_data_06_segmented_25500"
+LOCAL_CSV_PATH="$LOCAL_DATA_DIR/FH01-1_mu_pro_dtc_gt-255k-06.csv"
+
+echo "Local VTK path: $LOCAL_VTK_PATH"
+echo "Local CSV path: $LOCAL_CSV_PATH"
+
+echo "Creating local config..."
+python - <<EOF
+import json
+from pathlib import Path
+
+original_config = Path("$ORIGINAL_CONFIG")
+local_config = Path("$LOCAL_CONFIG")
+
+with original_config.open("r") as f:
+    cfg = json.load(f)
+
+cfg["vtk_path"] = "$LOCAL_VTK_PATH"
+cfg["csv_path"] = "$LOCAL_CSV_PATH"
+cfg["output_root"] = str(Path("$PROJECT_DIR") / cfg["output_root"])
+
+with local_config.open("w") as f:
+    json.dump(cfg, f, indent=4)
+
+print(f"Wrote local config to {local_config}")
+print("vtk_path:", cfg["vtk_path"])
+print("csv_path:", cfg["csv_path"])
+EOF
+
+cd "$PROJECT_DIR"
+
+echo "Starting training..."
+python src/fit_tensor_model.py --config "$LOCAL_CONFIG"
+
+echo "Training finished."

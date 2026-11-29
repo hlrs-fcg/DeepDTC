@@ -1,0 +1,23 @@
+{
+  "run_name": "ortho_cube40_convNn_ShortTestQueueRun",
+  "model": "convNn",
+  "model_params": {
+    "channels": [16, 32, 64],
+    "fc_dims": [256, 128],
+    "dropout": 0.3,
+    "kernel_size": 3
+    },
+  "augmentation": false,
+  "split": { "train": 0.8, "val": 0.1, "test": 0.1 },
+  "seed": 2302,
+  "input_size": [40, 40, 40],
+  "output_root": "savedModels/convNn/orthoTropy",
+  "ground_truth_cols": ["S11", "S22", "S33", "S44", "S55", "S66", "S12", "S23", "S13"],
+  "batch_size": 256,
+  "num_workers": 8,
+  "lr": 0.0001,
+  "epochs": 5,
+  "csv_path": "data/FH01-1_mu_pro_dtc_gt-255k-06.csv",
+  "vtk_path": "data/vtk_data_06_segmented_25500",
+  "val_interval": 10
+}

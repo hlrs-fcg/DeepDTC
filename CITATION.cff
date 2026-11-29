@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "DeepDTC: Elasticity Tensor Prediction from CT Image Volumes"
+abstract: >-
+  DeepDTC is a deep-learning pipeline that predicts the orthotropic elasticity
+  tensor components of bone volume elements directly from segmented micro-CT
+  image volumes in VTK format, using configurable 3D convolutional neural
+  networks and optional rotational data augmentation (the 24 proper rotations
+  of the cube).
+authors:
+  - family-names: Pelzer
+    given-names: Fabian
+    affiliation: "High-Performance Computing Center Stuttgart (HLRS), University of Stuttgart"
+    orcid: "https://orcid.org/0009-0008-2299-9261"
+  - family-names: Gebert
+    given-names: Johannes
+    affiliation: "High-Performance Computing Center Stuttgart (HLRS), University of Stuttgart"
+    orcid: "https://orcid.org/0000-0002-5245-2418"
+license: MIT
+version: 1.0.0
+date-released: "2026-11-29"
+repository-code: "https://github.com/hlrs-fcg/DeepDTC"
+keywords:
+  - biomechanics
+  - elasticity tensor
+  - micro-CT
+  - deep learning
+  - convolutional neural network
+  - PyTorch
+  - HPC
+# After Zenodo has minted the DOI, uncomment and fill in:
+# identifiers:
+#   - type: doi
+#     value: 10.5281/zenodo.XXXXXXX
+#     description: "Concept DOI (all versions)"

@@ -1,0 +1,73 @@
+#!/bin/bash
+#PBS -N biomech_multi_a100_train
+#PBS -l select=1:node_type=a100-40gb
+#PBS -l walltime=23:55:00
+#PBS -j oe
+
+set -eo pipefail
+
+echo "===== PBS JOB INFO ====="
+echo "Job ID  : $PBS_JOBID"
+echo "Job name: $PBS_JOBNAME"
+echo "Host    : $(hostname)"
+echo "Workdir : $PBS_O_WORKDIR"
+echo "Date    : $(date)"
+echo "========================"
+
+# set this to your workspace directory on the cluster
+WORKSPACE_DIR="/path/to/your/workspace"
+
+PROJECT_DIR="$WORKSPACE_DIR/DeepDTC"
+cd "$PROJECT_DIR"
+
+echo "Activating conda environment deepDTC..."
+# adapt to how conda is provided on your cluster (e.g. "module load ...")
+eval "$(conda shell.bash hook)"
+conda activate deepDTC
+export LD_LIBRARY_PATH="$CONDA_PREFIX/lib:$LD_LIBRARY_PATH"
+
+echo "Python: $(which python)"
+python --version
+
+CONFIGS=(
+  "src/configs/withBatchNorm/ortho_cube40_CNN_shallow_bn.json"
+  "src/configs/withBatchNorm/ortho_cube40_CNN_baseline_bn.json"
+  "src/configs/withBatchNorm/ortho_cube40_CNN_deep_bn.json"
+  "src/configs/withBatchNorm/ortho_cube40_CNN_shallow_aug_bn.json"
+  "src/configs/withBatchNorm/ortho_cube40_CNN_baseline_aug_bn.json"
+  "src/configs/withBatchNorm/ortho_cube40_CNN_deep_aug_bn.json"
+)
+
+LOG_DIR="pbs_logs"
+mkdir -p "$LOG_DIR"
+
+echo "Log directory: $LOG_DIR"
+NUM_RUNS=${#CONFIGS[@]}
+echo "Starting $NUM_RUNS trainings, one per GPU..."
+
+for ((GPU=0; GPU<NUM_RUNS; GPU++)); do
+    CONFIG="${CONFIGS[$GPU]}"
+    CONFIG_BASENAME=$(basename "$CONFIG" .json)
+    LOG="$LOG_DIR/${CONFIG_BASENAME}.log"
+
+    if [ ! -f "$CONFIG" ]; then
+        echo "ERROR: Config file not found: $CONFIG"
+        exit 1
+    fi
+
+    echo "Launching GPU $GPU"
+    echo "  Config: $CONFIG"
+    echo "  Log   : $LOG"
+
+    CUDA_VISIBLE_DEVICES=$GPU \
+    python src/fit_tensor_model.py --config "$CONFIG" \
+    > "$LOG" 2>&1 &
+done
+
+echo "All trainings launched."
+echo "Waiting for all trainings to finish..."
+
+wait
+
+echo "All trainings finished."
+echo "Date: $(date)"
