@@ -1,7 +1,7 @@
 # DeepDTC: Elasticity Tensor Prediction from CT Image Volumes
 
-<!-- After the first Zenodo release, replace XXXXXXX with the concept record id: -->
-<!-- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24664871.svg)](https://doi.org/10.5281/zenodo.24664871)
 
 DeepDTC uses neural networks to predict elasticity tensor components of
 volume elements (VEs) directly from segmented CT image volumes in `.vtk` format.

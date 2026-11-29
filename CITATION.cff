@@ -29,8 +29,7 @@ keywords:
   - convolutional neural network
   - PyTorch
   - HPC
-# After Zenodo has minted the DOI, uncomment and fill in:
-# identifiers:
-#   - type: doi
-#     value: 10.5281/zenodo.XXXXXXX
-#     description: "Concept DOI (all versions)"
+identifiers:
+   - type: doi
+     value: 10.5281/zenodo.24664871
+     description: "Concept DOI (all versions)"
